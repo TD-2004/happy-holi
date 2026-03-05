@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Holi Wishes Generator ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --saffron: #FF6B1A;
+      --magenta: #E91E8C;
+      --violet: #7B2FBE;
+      --cyan: #00C9E0;
+      --yellow: #FFD700;
+      --green: #00E676;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0a0010;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Animated colour orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+      animation: float linear infinite;
+      pointer-events: none;
+    }
+    .orb1 { width:420px;height:420px;background:var(--magenta);top:-80px;left:-100px;animation-duration:18s; }
+    .orb2 { width:360px;height:360px;background:var(--violet);bottom:-60px;right:-80px;animation-duration:22s;animation-delay:-6s; }
+    .orb3 { width:280px;height:280px;background:var(--saffron);bottom:20%;left:5%;animation-duration:15s;animation-delay:-3s; }
+    .orb4 { width:220px;height:220px;background:var(--cyan);top:15%;right:8%;animation-duration:19s;animation-delay:-9s; }
+
+    @keyframes float {
+      0%   { transform: translate(0,0) scale(1); }
+      33%  { transform: translate(40px,-30px) scale(1.06); }
+      66%  { transform: translate(-30px,25px) scale(0.95); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+
+    /* ── Powder burst particles ── */
+    .particles { position:fixed;inset:0;pointer-events:none;overflow:hidden; }
+    .particle {
+      position:absolute;
+      border-radius:50%;
+      opacity:0;
+      animation: burst 6s ease-in-out infinite;
+    }
+    @keyframes burst {
+      0%   { opacity:0; transform:translateY(0) scale(0); }
+      10%  { opacity:0.9; transform:translateY(-20px) scale(1); }
+      80%  { opacity:0.3; }
+      100% { opacity:0; transform:translateY(-120px) scale(0.4); }
+    }
+
+    /* ── Main card ── */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(92vw, 480px);
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 28px;
+      padding: 52px 44px 44px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06),
+        0 30px 80px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      animation: cardIn 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform: translateY(40px) scale(0.95); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Colour splash icon strip ── */
+    .icon-strip {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.7s 0.2s both;
+    }
+    .splash {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .s1{background:var(--saffron);}
+    .s2{background:var(--magenta);}
+    .s3{background:var(--violet);}
+    .s4{background:var(--cyan);}
+    .s5{background:var(--yellow);}
+
+    /* ── Heading ── */
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(30px, 7vw, 44px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 8px;
+      animation: fadeUp 0.7s 0.3s both;
+    }
+    .title span {
+      background: linear-gradient(90deg, var(--saffron), var(--magenta), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.55);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      animation: fadeUp 0.7s 0.4s both;
+    }
+
+    /* ── Form ── */
+    .field {
+      position: relative;
+      margin-bottom: 20px;
+      animation: fadeUp 0.7s 0.5s both;
+    }
+    .field-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      pointer-events: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 16px 16px 16px 48px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+    input::placeholder { color: rgba(255,255,255,0.35); }
+    input:focus {
+      border-color: var(--magenta);
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 0 0 4px rgba(233,30,140,0.2);
+    }
+
+    /* ── Submit button ── */
+    .btn-wrap {
+      animation: fadeUp 0.7s 0.6s both;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 17px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--saffron), var(--magenta), var(--violet));
+      background-size: 200% 200%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.3s;
+      box-shadow: 0 6px 28px rgba(233,30,140,0.45);
+    }
+    button[type="submit"]::before {
+      content:'';
+      position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);
+      opacity:0;
+      transition:opacity 0.3s;
+    }
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(233,30,140,0.6);
+    }
+    button[type="submit"]:hover::before { opacity:1; }
+    button[type="submit"]:active { transform: translateY(0); }
+
+    /* ── Colour dots decoration ── */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+      animation: fadeUp 0.7s 0.7s both;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .dot:nth-child(1){background:var(--saffron);animation-delay:0s;}
+    .dot:nth-child(2){background:var(--magenta);animation-delay:0.2s;}
+    .dot:nth-child(3){background:var(--violet);animation-delay:0.4s;}
+    .dot:nth-child(4){background:var(--cyan);animation-delay:0.6s;}
+    .dot:nth-child(5){background:var(--yellow);animation-delay:0.8s;}
+    @keyframes pulse {
+      0%,100%{transform:scale(1);opacity:0.7;}
+      50%{transform:scale(1.5);opacity:1;}
+    }
+
+    /* ── Footer note ── */
+    .note {
+      text-align:center;
+      margin-top:20px;
+      font-size:12px;
+      color:rgba(255,255,255,0.3);
+      animation: fadeUp 0.7s 0.8s both;
+    }
+
+    @keyframes fadeUp {
+      from{opacity:0;transform:translateY(16px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+
+<!-- Powder particles -->
+<div class="particles" id="particles"></div>
+
+<div class="card">
+  <div class="icon-strip">
+    <div class="splash s1">🎨</div>
+    <div class="splash s2">🌸</div>
+    <div class="splash s3">✨</div>
+    <div class="splash s4">🎊</div>
+    <div class="splash s5">🌈</div>
+  </div>
+
+  <h1 class="title">
+    Spread the <span>Colours</span> of Joy
+  </h1>
+  <p class="subtitle">Festival of Holi · 2025</p>
+
+  <form method="POST">
+    <div class="field">
+      <span class="field-icon">👤</span>
+      <input type="text" name="name" placeholder="Enter your friend's name…" required autocomplete="off"/>
+    </div>
+    <div class="btn-wrap">
+      <button type="submit">🎨 Generate Holi Wish &rarr;</button>
+    </div>
+  </form>
+
+  <div class="dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <p class="note">Personalised Holi greetings in one click 🪷</p>
+</div>
+
+<script>
+  // Generate powder burst particles
+  const colors = ['#FF6B1A','#E91E8C','#7B2FBE','#00C9E0','#FFD700','#00E676','#FF4081'];
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 55; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 14 + 5;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      top:${60 + Math.random()*40}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*6}s;
+      animation-duration:${4+Math.random()*4}s;
+    `;
+    container.appendChild(p);
+  }
+
+  // Button ripple on click
+  const btn = document.querySelector('button[type="submit"]');
+  btn.addEventListener('click', function(e) {
+    const circle = document.createElement('span');
+    const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+    circle.style.cssText = `
+      position:absolute;border-radius:50%;
+      width:${diameter}px;height:${diameter}px;
+      top:${e.offsetY - diameter/2}px;
+      left:${e.offsetX - diameter/2}px;
+      background:rgba(255,255,255,0.3);
+      transform:scale(0);
+      animation:ripple 0.6s linear;
+      pointer-events:none;
+    `;
+    btn.appendChild(circle);
+    setTimeout(()=>circle.remove(), 600);
+  });
+
+  // CSS for ripple
+  const style = document.createElement('style');
+  style.textContent = `@keyframes ripple{to{transform:scale(4);opacity:0;}}`;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Owner Login · Holi Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080c10;
+      --surface: #0f1419;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,200,80,0.5);
+      --gold: #f0c040;
+      --gold2: #e07820;
+      --text: #e8e0d0;
+      --muted: rgba(232,224,208,0.4);
+      --danger: #e05050;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Grid texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* Corner gold glows */
+    .glow-tl, .glow-br {
+      position: fixed;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      opacity: 0.12;
+    }
+    .glow-tl { background: var(--gold); top: -200px; left: -200px; }
+    .glow-br { background: var(--gold2); bottom: -200px; right: -200px; }
+
+    /* Card */
+    .card {
+      position: relative; z-index: 10;
+      width: min(92vw, 420px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 52px 44px 44px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04),
+        0 32px 80px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      animation: slideIn 0.8s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(32px) scale(0.96); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* Top bar accent */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 12%; right: 12%; height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold2), transparent);
+    }
+
+    /* Badge */
+    .badge {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin: 0 auto 24px;
+      box-shadow: 0 8px 28px rgba(240,192,64,0.3);
+      animation: badgeIn 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes badgeIn {
+      from { transform: scale(0) rotate(-15deg); }
+      to   { transform: scale(1) rotate(0deg); }
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      letter-spacing: 0.01em;
+      animation: fadeUp 0.6s 0.3s both;
+    }
+    .sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.6s 0.35s both;
+    }
+
+    /* Fields */
+    .field {
+      position: relative;
+      margin-bottom: 16px;
+      animation: fadeUp 0.6s both;
+    }
+    .field:nth-child(1) { animation-delay: 0.4s; }
+    .field:nth-child(2) { animation-delay: 0.45s; }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .field-icon {
+      position: absolute;
+      bottom: 14px; left: 16px;
+      font-size: 15px;
+      pointer-events: none;
+    }
+    input {
+      width: 100%;
+      padding: 14px 14px 14px 46px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    input::placeholder { color: rgba(255,255,255,0.2); }
+    input:focus {
+      border-color: rgba(240,192,64,0.5);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 3px rgba(240,192,64,0.12);
+    }
+
+    /* Login button */
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #1a0a00;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.2s;
+      box-shadow: 0 6px 24px rgba(240,192,64,0.3);
+      animation: fadeUp 0.6s 0.5s both;
+    }
+    .btn-login::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(240,192,64,0.45); }
+    .btn-login:hover::before { opacity: 1; }
+    .btn-login:active { transform: translateY(0); }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 28px 0 20px;
+      animation: fadeUp 0.6s 0.55s both;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+    .divider span {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Back link */
+    .back {
+      text-align: center;
+      animation: fadeUp 0.6s 0.6s both;
+    }
+    .back a {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back a:hover { color: var(--gold); }
+
+    /* Flash message */
+    .flash {
+      background: rgba(224,80,80,0.1);
+      border: 1px solid rgba(224,80,80,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #ff8080;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(12px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="glow-tl"></div>
+<div class="glow-br"></div>
+
+<div class="card">
+  <div class="badge">🔐</div>
+  <h1>Owner Access</h1>
+  <p class="sub">Restricted · Authorised only</p>
+
+  <div class="flash" id="flash">Invalid credentials. Please try again.</div>
+
+  <form method="POST">
+    <div class="field">
+      <label class="field-label">Username</label>
+      <span class="field-icon">👤</span>
+      <input type="text" name="username" placeholder="Enter username" required autocomplete="username"/>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Password</label>
+      <span class="field-icon">🔑</span>
+      <input type="password" name="password" placeholder="Enter password" required autocomplete="current-password"/>
+    </div>
+
+    <button type="submit" class="btn-login">Sign In &rarr;</button>
+  </form>
+
+  <div class="divider"><span>or</span></div>
+
+  <div class="back">
+    <a href="/">← Return to Home</a>
+  </div>
+</div>
+
+<script>
+  // Ripple on button click
+  const btn = document.querySelector('.btn-login');
+  btn.addEventListener('click', function(e) {
+    const r = document.createElement('span');
+    const d = Math.max(btn.clientWidth, btn.clientHeight);
+    r.style.cssText = `
+      position:absolute;border-radius:50%;
+      width:${d}px;height:${d}px;
+      top:${e.offsetY-d/2}px;left:${e.offsetX-d/2}px;
+      background:rgba(255,255,255,0.25);
+      transform:scale(0);animation:rpl 0.6s linear;
+      pointer-events:none;
+    `;
+    btn.appendChild(r);
+    setTimeout(()=>r.remove(),600);
+  });
+  const s=document.createElement('style');
+  s.textContent='@keyframes rpl{to{transform:scale(4);opacity:0;}}';
+  document.head.appendChild(s);
+</script>
+</body>
+</html>
